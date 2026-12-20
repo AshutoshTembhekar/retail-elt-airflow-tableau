@@ -1,0 +1,7 @@
+{
+  "n_rows": 1000,
+  "target": "high_value_basket_q75_no_price_qty_leakage",
+  "positive_rate": 0.264,
+  "cv_folds": 5,
+  "roc_auc_5fold": 0.4974
+}

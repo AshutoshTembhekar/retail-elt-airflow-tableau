@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail ELT & Analytics Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 24px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    h1 { margin: 0 0 6px 0; font-size: 1.7rem; }
+    .subtitle { color: #94a3b8; margin-bottom: 20px; font-size: 0.95rem; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card .label { color: #94a3b8; font-size: 0.85rem; }
+    .card .value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; color: #38bdf8; }
+    .controls { margin-bottom: 16px; display: flex; gap: 10px; align-items: center; }
+    select {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+    .charts {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      .charts { grid-template-columns: 1fr 1fr; }
+    }
+    .chart-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Retail ELT &amp; Analytics Dashboard</h1>
+    <div class="subtitle">DuckDB Marts • Leakage-Free 5-Fold ROC-AUC • Tableau-Ready Exports</div>
+
+    <div class="kpis">
+      <div class="card">
+        <div class="label">Total Revenue</div>
+        <div class="value">$456,000</div>
+      </div>
+      <div class="card">
+        <div class="label">Total Transactions</div>
+        <div class="value">1,000</div>
+      </div>
+      <div class="card">
+        <div class="label">5-Fold ROC-AUC (Baseline)</div>
+        <div class="value">0.4974</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label for="categoryFilter">Filter Category:</label>
+      <select id="categoryFilter">
+        <option value="ALL">All Categories</option>
+      </select>
+    </div>
+
+    <div class="charts">
+      <div class="chart-box"><div id="revChart" style="height:360px;"></div></div>
+      <div class="chart-box"><div id="movChart" style="height:360px;"></div></div>
+    </div>
+  </div>
+
+  <script>
+    const rawData = [{"month_start":"2023-01-01","product_category":"Beauty","transactions":25,"revenue":12430.0,"median_order_value":90.0,"avg_quantity":2.36},{"month_start":"2023-01-01","product_category":"Clothing","transactions":26,"revenue":13125.0,"median_order_value":175.0,"avg_quantity":2.77},{"month_start":"2023-01-01","product_category":"Electronics","transactions":25,"revenue":9895.0,"median_order_value":100.0,"avg_quantity":2.56},{"month_start":"2023-02-01","product_category":"Beauty","transactions":26,"revenue":14035.0,"median_order_value":160.0,"avg_quantity":2.62},{"month_start":"2023-02-01","product_category":"Clothing","transactions":33,"revenue":14560.0,"median_order_value":150.0,"avg_quantity":2.27},{"month_start":"2023-02-01","product_category":"Electronics","transactions":26,"revenue":15465.0,"median_order_value":300.0,"avg_quantity":2.73},{"month_start":"2023-03-01","product_category":"Beauty","transactions":21,"revenue":10545.0,"median_order_value":300.0,"avg_quantity":2.43},{"month_start":"2023-03-01","product_category":"Clothing","transactions":38,"revenue":15065.0,"median_order_value":150.0,"avg_quantity":2.92},{"month_start":"2023-03-01","product_category":"Electronics","transactions":14,"revenue":3380.0,"median_order_value":100.0,"avg_quantity":2.29},{"month_start":"2023-04-01","product_category":"Beauty","transactions":29,"revenue":11905.0,"median_order_value":200.0,"avg_quantity":2.38},{"month_start":"2023-04-01","product_category":"Clothing","transactions":36,"revenue":13940.0,"median_order_value":100.0,"avg_quantity":2.58},{"month_start":"2023-04-01","product_category":"Electronics","transactions":21,"revenue":8025.0,"median_order_value":60.0,"avg_quantity":2.48},{"month_start":"2023-05-01","product_category":"Beauty","transactions":28,"revenue":12450.0,"median_order_value":100.0,"avg_quantity":2.32},{"month_start":"2023-05-01","product_category":"Clothing","transactions":37,"revenue":17455.0,"median_order_value":150.0,"avg_quantity":2.62},{"month_start":"2023-05-01","product_category":"Electronics","transactions":40,"revenue":23245.0,"median_order_value":300.0,"avg_quantity":2.42},{"month_start":"2023-06-01","product_category":"Beauty","transactions":25,"revenue":10995.0,"median_order_value":200.0,"avg_quantity":2.64},{"month_start":"2023-06-01","product_category":"Clothing","transactions":28,"revenue":10170.0,"median_order_value":110.0,"avg_quantity":2.39},{"month_start":"2023-06-01","product_category":"Electronics","transactions":24,"revenue":15550.0,"median_order_value":310.0,"avg_quantity":2.67},{"month_start":"2023-07-01","product_category":"Beauty","transactions":27,"revenue":16090.0,"median_order_value":500.0,"avg_quantity":2.59},{"month_start":"2023-07-01","product_category":"Clothing","transactions":19,"revenue":8250.0,"median_order_value":100.0,"avg_quantity":2.37},{"month_start":"2023-07-01","product_category":"Electronics","transactions":26,"revenue":11125.0,"median_order_value":175.0,"avg_quantity":2.35},{"month_start":"2023-08-01","product_category":"Beauty","transactions":24,"revenue":9790.0,"median_order_value":110.0,"avg_quantity":2.58},{"month_start":"2023-08-01","product_category":"Clothing","transactions":32,"revenue":12455.0,"median_order_value":100.0,"avg_quantity":2.44},{"month_start":"2023-08-01","product_category":"Electronics","transactions":38,"revenue":14715.0,"median_order_value":150.0,"avg_quantity":2.29},{"month_start":"2023-09-01","product_category":"Beauty","transactions":20,"revenue":6320.0,"median_order_value":95.0,"avg_quantity":2.5},{"month_start":"2023-09-01","product_category":"Clothing","transactions":20,"revenue":9975.0,"median_order_value":175.0,"avg_quantity":3.0},{"month_start":"2023-09-01","product_category":"Electronics","transactions":25,"revenue":7325.0,"median_order_value":100.0,"avg_quantity":2.4},{"month_start":"2023-10-01","product_category":"Beauty","transactions":31,"revenue":15355.0,"median_order_value":150.0,"avg_quantity":2.68},{"month_start":"2023-10-01","product_category":"Clothing","transactions":30,"revenue":13315.0,"median_order_value":120.0,"avg_quantity":2.47},{"month_start":"2023-10-01","product_category":"Electronics","transactions":35,"revenue":17910.0,"median_order_value":150.0,"avg_quantity":2.71},{"month_start":"2023-11-01","product_category":"Beauty","transactions":25,"revenue":9700.0,"median_order_value":100.0,"avg_quantity":2.52},{"month_start":"2023-11-01","product_category":"Clothing","transactions":26,"revenue":15200.0,"median_order_value":300.0,"avg_quantity":2.65},{"month_start":"2023-11-01","product_category":"Electronics","transactions":27,"revenue":10020.0,"median_order_value":100.0,"avg_quantity":2.7},{"month_start":"2023-12-01","product_category":"Beauty","transactions":25,"revenue":12400.0,"median_order_value":150.0,"avg_quantity":2.48},{"month_start":"2023-12-01","product_category":"Clothing","transactions":26,"revenue":12070.0,"median_order_value":225.0,"avg_quantity":2.04},{"month_start":"2023-12-01","product_category":"Electronics","transactions":40,"revenue":20220.0,"median_order_value":250.0,"avg_quantity":2.3},{"month_start":"2024-01-01","product_category":"Beauty","transactions":1,"revenue":1500.0,"median_order_value":1500.0,"avg_quantity":3.0},{"month_start":"2024-01-01","product_category":"Electronics","transactions":1,"revenue":30.0,"median_order_value":30.0,"avg_quantity":1.0}];
+    const categories = [...new Set(rawData.map(d => d.product_category))].sort();
+    const select = document.getElementById("categoryFilter");
+    categories.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      select.appendChild(opt);
+    });
+
+    function render(filterCat) {
+      const catsToShow = filterCat === "ALL" ? categories : [filterCat];
+      const revTraces = catsToShow.map(cat => {
+        const rows = rawData.filter(r => r.product_category === cat);
+        return {
+          x: rows.map(r => r.month_start),
+          y: rows.map(r => r.revenue),
+          name: cat,
+          type: "scatter",
+          mode: "lines+markers"
+        };
+      });
+      const movTraces = catsToShow.map(cat => {
+        const rows = rawData.filter(r => r.product_category === cat);
+        return {
+          x: rows.map(r => r.month_start),
+          y: rows.map(r => r.median_order_value),
+          name: cat,
+          type: "bar"
+        };
+      });
+
+      const layoutBase = {
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        font: { color: "#f8fafc" },
+        xaxis: { gridcolor: "#334155" },
+        yaxis: { gridcolor: "#334155" },
+        margin: { t: 40, r: 20, b: 50, l: 60 }
+      };
+
+      Plotly.newPlot("revChart", revTraces, {
+        ...layoutBase,
+        title: "Monthly Revenue by Category"
+      }, { responsive: true });
+
+      Plotly.newPlot("movChart", movTraces, {
+        ...layoutBase,
+        title: "Median Order Value by Month",
+        barmode: "group"
+      }, { responsive: true });
+    }
+
+    select.addEventListener("change", e => render(e.target.value));
+    render("ALL");
+  </script>
+</body>
+</html>

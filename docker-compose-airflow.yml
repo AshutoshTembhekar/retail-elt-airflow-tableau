@@ -1,0 +1,16 @@
+services:
+  airflow:
+    build: .
+    container_name: retail_elt_airflow
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/project/dags
+      AIRFLOW__CORE__DEFAULT_WORKING_DIR: /opt/airflow/project
+      PYTHONPATH: /opt/airflow/project
+      PYTHONWARNINGS: ignore::SyntaxWarning
+    working_dir: /opt/airflow/project
+    volumes:
+      - .:/opt/airflow/project
+    ports:
+      - "8080:8080"
+    command: standalone
