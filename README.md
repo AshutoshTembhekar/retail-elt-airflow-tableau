@@ -1,5 +1,7 @@
 # 🛒 Retail ELT & Analytics Pipeline
 
+[![Live Dashboard](https://img.shields.io/badge/📈_Live_Interactive_Dashboard-open-38bdf8?style=for-the-badge)](https://ashutoshtembhekar.github.io/retail-elt-airflow-tableau/dashboard.html)
+
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 ![DuckDB](https://img.shields.io/badge/DuckDB-marts-FFF000?logo=duckdb&logoColor=black)
 ![Airflow](https://img.shields.io/badge/Apache_Airflow-2.10-017CEE?logo=apacheairflow&logoColor=white)
@@ -13,6 +15,8 @@ An end-to-end **ELT pipeline** on a 1,000-transaction retail sales dataset. Raw 
 
 > [!IMPORTANT]
 > **Headline finding:** a baseline model using only category, gender and age to predict *high-value baskets* scores a 5-fold ROC-AUC of **0.4974**, which is chance level. The customer attributes in this dataset carry essentially no signal about basket size, and the pipeline reports that honestly instead of chasing a better-looking number.
+
+> 🖱️ **Try it:** open the [**interactive dashboard**](https://ashutoshtembhekar.github.io/retail-elt-airflow-tableau/dashboard.html). Filter by product category and compare monthly revenue and median order value. It is a single file, [`docs/dashboard.html`](docs/dashboard.html), so you can also open it locally in any browser.
 
 ```mermaid
 mindmap
@@ -207,10 +211,21 @@ flowchart LR
 ```
 
 ```bash
-python src/build_dashboard.py     # writes outputs/dashboard.html
+python src/build_dashboard.py              # writes outputs/dashboard.html
+cp outputs/dashboard.html docs/dashboard.html   # copy to docs/ to publish it
 ```
 
-Open `outputs/dashboard.html` in any browser. The Plotly script loads from a CDN, so you need an internet connection.
+**Live demo:** [ashutoshtembhekar.github.io/retail-elt-airflow-tableau/dashboard.html](https://ashutoshtembhekar.github.io/retail-elt-airflow-tableau/dashboard.html)
+
+```mermaid
+flowchart LR
+    G[build_dashboard.py] --> O[outputs/dashboard.html]
+    O -->|copy| D[docs/dashboard.html]
+    D -->|GitHub Pages from /docs| L[🌐 Live dashboard]
+    O --> LOC[Open locally in any browser]
+```
+
+The Plotly script loads from a CDN, so you need an internet connection to view it. To host your own copy, enable **Settings → Pages → Deploy from branch → `main` / `/docs`**.
 
 ## 📤 Tableau Exports (`src/export_tableau.py`)
 
@@ -304,6 +319,24 @@ python src/build_dashboard.py
 pytest -v
 ```
 
+> [!NOTE]
+> **Project config lives in [`pyproject.toml`](pyproject.toml).** It declares the runtime dependencies, a `dev` extra for tooling, and the `pytest` and `ruff` settings, so one command sets up everything:
+>
+> ```bash
+> pip install -e ".[dev]"
+> ```
+>
+> The scripts under `src/` are run directly, so the project installs dependencies only and does not package any modules.
+
+```mermaid
+flowchart LR
+    P[pyproject.toml] --> D["dependencies<br/>duckdb · pandas · scikit-learn"]
+    P --> X["dev extra<br/>pytest · ruff"]
+    P --> T1["tool.pytest<br/>testpaths = tests"]
+    P --> T2["tool.ruff<br/>line length 100 · Python 3.12"]
+    P --> M["metadata<br/>name · version · MIT license · author"]
+```
+
 ### Option 2: Airflow in Docker
 
 ```bash
@@ -339,6 +372,7 @@ flowchart TD
     root --> gh[.github/workflows/ci.yml]
     root --> tests[tests/test_contract.py]
     root --> out[outputs/<br/>CSVs · metrics.json · dashboard.html]
+    root --> docs[docs/dashboard.html]
     root --> f1[Dockerfile]
     root --> f2[docker-compose-airflow.yml]
     root --> f3[requirements.txt]
@@ -370,7 +404,7 @@ flowchart LR
     A[Today] --> B[Add build_dashboard to the DAG]
     B --> C[Add the dashboard build to CI]
     C --> D[Add features that carry signal]
-    D --> E[Host the dashboard on GitHub Pages]
+    D --> E[Add dashboard screenshots to the README]
 ```
 
 ---
