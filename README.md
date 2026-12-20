@@ -18,6 +18,13 @@ An end-to-end **ELT pipeline** on a 1,000-transaction retail sales dataset. Raw 
 
 > 🖱️ **Try it:** open the [**interactive dashboard**](https://ashutoshtembhekar.github.io/retail-elt-airflow-tableau/dashboard.html). Filter by product category and compare monthly revenue and median order value. It is a single file, [`docs/dashboard.html`](docs/dashboard.html), so you can also open it locally in any browser.
 
+> [!TIP]
+> **Dashboard preview.** Click the screenshot to open the live, interactive version.
+>
+> [<img src="docs/elt_dashboard.png" alt="Retail ELT and Analytics dashboard showing KPI cards, monthly revenue by category and median order value by month" width="760">](https://ashutoshtembhekar.github.io/retail-elt-airflow-tableau/dashboard.html)
+>
+> *Total revenue $456,000 · 1,000 transactions · baseline ROC-AUC 0.4974. The spike at the far right of the median order value chart is a single transaction in January 2024, the only partial month in the data.*
+
 ```mermaid
 mindmap
   root((Retail ELT))
@@ -203,7 +210,7 @@ A self-contained HTML file with **Plotly** charts and a category filter.
 flowchart LR
     M[(tableau_category_month.csv)] --> B[build_dashboard.py]
     J[/metrics.json/] --> B
-    B --> H[/outputs/dashboard.html/]
+    B --> H[/docs/dashboard.html/]
     H --> K[3 KPI cards<br/>revenue · transactions · ROC-AUC]
     H --> F[Category filter dropdown]
     H --> C1[Monthly revenue lines]
@@ -211,21 +218,19 @@ flowchart LR
 ```
 
 ```bash
-python src/build_dashboard.py              # writes outputs/dashboard.html
-cp outputs/dashboard.html docs/dashboard.html   # copy to docs/ to publish it
+python src/build_dashboard.py     # reads outputs/, writes docs/dashboard.html
 ```
 
 **Live demo:** [ashutoshtembhekar.github.io/retail-elt-airflow-tableau/dashboard.html](https://ashutoshtembhekar.github.io/retail-elt-airflow-tableau/dashboard.html)
 
 ```mermaid
 flowchart LR
-    G[build_dashboard.py] --> O[outputs/dashboard.html]
-    O -->|copy| D[docs/dashboard.html]
+    G[build_dashboard.py] --> D[docs/dashboard.html]
     D -->|GitHub Pages from /docs| L[🌐 Live dashboard]
-    O --> LOC[Open locally in any browser]
+    D --> LOC[Open locally in any browser]
 ```
 
-The Plotly script loads from a CDN, so you need an internet connection to view it. To host your own copy, enable **Settings → Pages → Deploy from branch → `main` / `/docs`**.
+The Plotly script loads from a CDN, so you need an internet connection to view it. `docs/dashboard.html` is the single source of truth: the script writes it there directly, so there is no copy step. To host your own copy, enable **Settings → Pages → Deploy from branch → `main` / `/docs`**.
 
 ## 📤 Tableau Exports (`src/export_tableau.py`)
 
@@ -243,12 +248,14 @@ flowchart LR
     S(["@daily · catchup off"]) --> A[load_duckdb]
     A --> B[train_auc]
     B --> C[export_tableau]
+    C --> D[build_dashboard]
     A -.- n1["src/load_duckdb.py"]
     B -.- n2["src/train_auc.py"]
     C -.- n3["src/export_tableau.py"]
+    D -.- n4["src/build_dashboard.py"]
 ```
 
-DAG id: `retail_elt_pipeline`. Each task is a `BashOperator` that runs one script from the project root with `PYTHONPATH` set.
+DAG id: `retail_elt_pipeline`, four tasks in sequence (`load_duckdb` → `train_auc` → `export_tableau` → `build_dashboard`). Each task is a `BashOperator` that runs one script from the project root with `PYTHONPATH` set.
 
 ---
 
@@ -262,6 +269,7 @@ flowchart LR
     T --> D["mart_category_month is not empty"]
     T --> E[Both Tableau CSVs exist]
     T --> F["Transactions CSV has 1,000 rows and zero nulls"]
+    T --> G["docs/dashboard.html is built and contains Plotly charts"]
 ```
 
 ---
@@ -279,7 +287,8 @@ flowchart LR
     S3 --> S4["python src/load_duckdb.py"]
     S4 --> S5["python src/train_auc.py"]
     S5 --> S6["python src/export_tableau.py"]
-    S6 --> S7["pytest -q"]
+    S6 --> S6b["python src/build_dashboard.py"]
+    S6b --> S7["pytest -q"]
     S7 --> R{All checks pass?}
     R -- Yes --> OK[✅ Green build]
     R -- No --> FAIL[❌ Red build]
@@ -290,6 +299,7 @@ flowchart LR
 | Load and transform | `python src/load_duckdb.py` | Build `raw_retail_sales`, `stg_sales` and `mart_category_month` |
 | Model | `python src/train_auc.py` | Write `outputs/metrics.json` |
 | Export | `python src/export_tableau.py` | Write both Tableau CSVs |
+| Dashboard | `python src/build_dashboard.py` | Build `docs/dashboard.html` from the exports and metrics |
 | Test | `pytest -q` | Enforce the data contract |
 
 > The workflow reads `data/raw/retail_sales_dataset.csv`, so that file must be committed to the repository for CI to pass.
@@ -371,7 +381,7 @@ flowchart TD
     root --> dags[dags/retail_elt_dag.py]
     root --> gh[.github/workflows/ci.yml]
     root --> tests[tests/test_contract.py]
-    root --> out[outputs/<br/>CSVs · metrics.json · dashboard.html]
+    root --> out[outputs/<br/>CSVs · metrics.json]
     root --> docs[docs/dashboard.html]
     root --> f1[Dockerfile]
     root --> f2[docker-compose-airflow.yml]
@@ -401,10 +411,9 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    A[Today] --> B[Add build_dashboard to the DAG]
-    B --> C[Add the dashboard build to CI]
-    C --> D[Add features that carry signal]
-    D --> E[Add dashboard screenshots to the README]
+    A[Today] --> B[Add features that carry signal]
+    B --> C[Add dashboard screenshots to the README]
+    C --> D[Add a light and dark theme toggle]
 ```
 
 ---
