@@ -1,0 +1,7 @@
+alerts:
+  - name: duckdb_mart_row_count_zero
+    condition: stg_sales_rows == 0
+    severity: critical
+  - name: baseline_auc_anomaly
+    condition: roc_auc_5fold > 0.95
+    severity: warning

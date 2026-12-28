@@ -1,0 +1,9 @@
+sources:
+  retail_sales_dataset:
+    grain: [transaction_id]
+    required_columns:
+      - product_category
+      - gender
+      - age_band
+      - age
+      - high_value_basket
