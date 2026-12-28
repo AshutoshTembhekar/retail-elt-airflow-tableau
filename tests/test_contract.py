@@ -1,5 +1,4 @@
 from pathlib import Path
-
 import duckdb
 import pandas as pd
 
@@ -31,3 +30,9 @@ def test_tableau_exports_exist() -> None:
     tx = pd.read_csv(tx_path)
     assert len(tx) == 1000
     assert tx.isna().sum().sum() == 0
+
+
+def test_dashboard_built() -> None:
+    page = Path("docs/dashboard.html")
+    assert page.exists(), "docs/dashboard.html not found; run src/build_dashboard.py."
+    assert "Plotly.newPlot" in page.read_text(encoding="utf-8")

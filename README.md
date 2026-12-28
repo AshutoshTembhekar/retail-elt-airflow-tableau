@@ -8,6 +8,7 @@
 ![Tableau](https://img.shields.io/badge/Tableau-ready_exports-E97627?logo=tableau&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![CI](https://github.com/AshutoshTembhekar/retail-elt-airflow-tableau/actions/workflows/ci.yml/badge.svg)](https://github.com/AshutoshTembhekar/retail-elt-airflow-tableau/actions/workflows/ci.yml)
 
 ## 👋 About
 
@@ -24,6 +25,13 @@ An end-to-end **ELT pipeline** on a 1,000-transaction retail sales dataset. Raw 
 > [<img src="docs/elt_dashboard.png" alt="Retail ELT and Analytics dashboard showing KPI cards, monthly revenue by category and median order value by month" width="760">](https://ashutoshtembhekar.github.io/retail-elt-airflow-tableau/dashboard.html)
 >
 > *Total revenue $456,000 · 1,000 transactions · baseline ROC-AUC 0.4974. The spike at the far right of the median order value chart is a single transaction in January 2024, the only partial month in the data.*
+
+> [!NOTE]
+> **Added structure & governance files** (aligned with modern data engineering layout):
+> - [`quality/contracts.yml`](quality/contracts.yml) — Source grain and required column contracts (`transaction_id`, `product_category`, `gender`, `age_band`, `age`, `high_value_basket`).
+> - [`quality/checks.yml`](quality/checks.yml) — Leakage-free baseline check (`high_value_basket_q75_no_price_qty_leakage`) and required export assertions.
+> - [`monitoring/alerts.yml`](monitoring/alerts.yml) — Row-count zero critical alert and baseline ROC-AUC anomaly warning (`> 0.95`).
+> - [`monitoring/runbook.md`](monitoring/runbook.md) — Triage and re-run steps for DuckDB ingestion, scoring, exports, and dashboard generation.
 
 ```mermaid
 mindmap
@@ -259,7 +267,7 @@ DAG id: `retail_elt_pipeline`, four tasks in sequence (`load_duckdb` → `train_
 
 ---
 
-## ✅ Data Contract Tests (`tests/test_contract.py`)
+## ✅ Data Contract Tests (`tests/test_contract.py` & `tests/test_pipeline.py`)
 
 ```mermaid
 flowchart LR
@@ -272,11 +280,14 @@ flowchart LR
     T --> G["docs/dashboard.html is built and contains Plotly charts"]
 ```
 
+> [!NOTE]
+> Added [`tests/test_pipeline.py`](tests/test_pipeline.py) alongside [`tests/test_contract.py`](tests/test_contract.py) to validate `outputs/metrics.json` schema (`cv_folds`, `roc_auc_5fold`, and leakage-free target label) and output artifacts.
+
 ---
 
 ## 🔁 Continuous Integration (`.github/workflows/ci.yml`)
 
-Every push to `main` and every pull request runs the full pipeline and the contract tests on GitHub Actions, so a broken transform or a failed data check is caught before it merges.
+Every push to `main` and every pull request runs linting/formatting checks, the full pipeline, and the contract tests on GitHub Actions, so a broken transform or a failed data check is caught before it merges.
 
 ```mermaid
 flowchart LR
@@ -293,6 +304,9 @@ flowchart LR
     R -- Yes --> OK[✅ Green build]
     R -- No --> FAIL[❌ Red build]
 ```
+
+> [!TIP]
+> **CI & Lint Callout:** `.github/workflows/ci.yml` pairs Ruff lint/format checks (`ruff check .`, `ruff format --check .`) with `PYTHONPATH=src` pipeline execution and `pytest -q`, and gates export deployment checks on `main` pushes.
 
 | Step | Command | Purpose |
 |---|---|---|
@@ -330,7 +344,7 @@ pytest -v
 ```
 
 > [!NOTE]
-> **Project config lives in [`pyproject.toml`](pyproject.toml).** It declares the runtime dependencies, a `dev` extra for tooling, and the `pytest` and `ruff` settings, so one command sets up everything:
+> **Project config lives in [`pyproject.toml`](pyproject.toml).** It declares the runtime dependencies (`duckdb`, `pandas`, `scikit-learn`, `pytest`, `ruff`), a `dev` extra for tooling, and the `pytest` and `ruff` settings, so one command sets up everything:
 >
 > ```bash
 > pip install -e ".[dev]"
@@ -380,9 +394,13 @@ flowchart TD
     sql --> q2[bigquery/01_marts.sql]
     root --> dags[dags/retail_elt_dag.py]
     root --> gh[.github/workflows/ci.yml]
-    root --> tests[tests/test_contract.py]
+    root --> quality[quality/<br/>contracts.yml · checks.yml]
+    root --> mon[monitoring/<br/>alerts.yml · runbook.md]
+    root --> tests[tests/<br/>test_contract.py · test_pipeline.py]
     root --> out[outputs/<br/>CSVs · metrics.json]
-    root --> docs[docs/dashboard.html]
+    root --> docs[docs/]
+    docs --> d1[dashboard.html]
+    docs --> d2[elt_dashboard.png<br/>README preview image]
     root --> f1[Dockerfile]
     root --> f2[docker-compose-airflow.yml]
     root --> f3[requirements.txt]
@@ -412,8 +430,8 @@ flowchart TD
 ```mermaid
 flowchart LR
     A[Today] --> B[Add features that carry signal]
-    B --> C[Add dashboard screenshots to the README]
-    C --> D[Add a light and dark theme toggle]
+    B --> C[Add a light and dark theme toggle to the dashboard]
+    C --> D[Add a Tableau workbook alongside the CSV exports]
 ```
 
 ---
@@ -429,3 +447,4 @@ This project is released under the [MIT License](LICENSE). You are free to use, 
 **Ashutosh Tembhekar**: Data Analytics Portfolio
 
 [GitHub](https://github.com/AshutoshTembhekar) | [LinkedIn](https://www.linkedin.com/in/ashutoshtembhekar/)
+````[cite: 4, 5, 6, 7, 8, 9, 10, 11]

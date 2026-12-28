@@ -8,7 +8,7 @@ def test_outputs_and_honest_baseline() -> None:
     out = Path("outputs")
     assert (out / "tableau_transactions.csv").exists()
     assert (out / "tableau_category_month.csv").exists()
-    assert (out / "dashboard.html").exists()
+    assert Path("docs/dashboard.html").exists()
 
     metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
     assert metrics["cv_folds"] == 5

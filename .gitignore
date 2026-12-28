@@ -4,3 +4,4 @@ __pycache__/
 retail.duckdb
 retail.duckdb.wal
 .venv/
+.vscode/

@@ -2,11 +2,10 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-
 import pandas as pd
 
 
-def main(out_dir: str = "outputs") -> None:
+def main(out_dir: str = "outputs", site_dir: str = "docs") -> None:
     out_path = Path(out_dir)
     mart = pd.read_csv(out_path / "tableau_category_month.csv")
     metrics = json.loads((out_path / "metrics.json").read_text(encoding="utf-8"))
@@ -166,7 +165,9 @@ def main(out_dir: str = "outputs") -> None:
 </body>
 </html>
 """
-    target = out_path / "dashboard.html"
+    site_path = Path(site_dir)
+    site_path.mkdir(parents=True, exist_ok=True)
+    target = site_path / "dashboard.html"
     target.write_text(html, encoding="utf-8")
     print(f"Generated interactive dashboard at {target}")
 

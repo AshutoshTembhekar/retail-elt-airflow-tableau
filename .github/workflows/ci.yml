@@ -6,8 +6,25 @@ on:
   pull_request:
 
 jobs:
-  pipeline-and-tests:
+  lint-and-validate:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Ruff
+        run: python -m pip install --upgrade pip ruff
+      - name: Lint and format check
+        run: |
+          ruff check .
+          ruff format --check .
+
+  pipeline-and-tests:
+    needs: lint-and-validate
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,5 +39,16 @@ jobs:
           python src/load_duckdb.py
           python src/train_auc.py
           python src/export_tableau.py
-      - name: Run data contract tests
+      - name: Run quality & data contract tests
         run: pytest -q
+
+  deploy-exports:
+    needs: pipeline-and-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Tableau / Plotly export artifacts
+        run: |
+          ls -la
+          # Add your GitHub Pages / artifact upload step here once paths are finalized

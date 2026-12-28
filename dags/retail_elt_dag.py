@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from datetime import datetime
-
 from airflow import DAG
 from airflow.operators.bash import BashOperator
 
@@ -33,4 +32,10 @@ with DAG(
         bash_command=RUN_PREFIX + "src/export_tableau.py",
     )
 
-    load_duckdb >> train_auc >> export_tableau
+    build_dashboard = BashOperator(
+        task_id="build_dashboard",
+        cwd=PROJECT_DIR,
+        bash_command=RUN_PREFIX + "src/build_dashboard.py",
+    )
+
+    load_duckdb >> train_auc >> export_tableau >> build_dashboard
