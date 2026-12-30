@@ -8,7 +8,7 @@
 ![Tableau](https://img.shields.io/badge/Tableau-ready_exports-E97627?logo=tableau&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI](https://github.com/AshutoshTembhekar/retail-elt-airflow-tableau/actions/workflows/ci.yml/badge.svg)](https://github.com/AshutoshTembhekar/retail-elt-airflow-tableau/actions/workflows/ci.yml)
+[![CI](https://github.com/AshutoshTembhekar/retail-elt-airflow-tableau/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AshutoshTembhekar/retail-elt-airflow-tableau/actions/workflows/ci.yml)
 
 ## 👋 About
 
